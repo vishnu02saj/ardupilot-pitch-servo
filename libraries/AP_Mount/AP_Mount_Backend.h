@@ -316,6 +316,7 @@ protected:
         RCTARGETING_LOCK_FROM_PREVMODE = (1U << 0), // RC_TARGETING mode's lock/follow state maintained from previous mode
         NEUTRAL_ON_RC_FS               = (1U << 1), // move mount to netral position on RC failsafe
         FPV_LOCK                       = (1U << 2), // if mount supports, force body frame FPV lock on yaw/roll/pitch unconditionally in RC Targeting mode
+        PITCH_ONLY_GEOMETRY            = (1U << 3), // geometric elevation control for a pitch-only servo mount
     };
     bool option_set(Options opt) const { return (_params.options.get() & (uint8_t)opt) != 0; }
 

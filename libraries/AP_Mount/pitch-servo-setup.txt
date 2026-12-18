@@ -1,0 +1,63 @@
+Pitch-only servo camera stabilization (AI-assisted implementation)
+
+Hardware: Cube Orange Plus running ArduPlane tailsitter firmware.
+Camera zero angle: optical axis along aircraft body +X (forward in plane flight).
+Hinge: aircraft body +Y (right). Positive angle points towards body -Z.
+The board mounting orientation must already be correctly configured in AHRS.
+Different camera/hinge orientations require a different geometric model.
+
+Build from the repository root:
+    ./waf configure --board CubeOrangePlus
+    ./waf plane
+The new .cpp is compiled automatically as part of AP_Mount.
+
+Configuration after flashing (replace x with a spare PWM output number):
+    MNT1_TYPE = 1             Servo mount; reboot after changing
+    MNT1_OPTIONS = 8          Enable bit 3; preserve any other desired option bits
+    SERVOx_FUNCTION = 7       Mount1 pitch, NOT Script Out 1
+    SERVOx_MIN/MAX            Calibrated safe PWM endpoints
+    SERVOx_REVERSED           Set if necessary to obtain correct direction
+    MNT1_PITCH_MIN/MAX        Measured body-relative angles at PWM endpoints
+    MNT1_DEFLT_MODE = 3       RC targeting, with the rate configuration below
+    MNT1_RC_RATE = 90         Rate control: no assigned RC inputs means zero rate
+
+For automatic horizontal stabilization, do not assign Mount1 roll, pitch, or yaw
+RC input options. With RC rate control and no assigned inputs, the initial zero
+earth-frame pitch target is held. Restart after configuring. MAVLink mount angle
+commands can change the elevation target; set pitch to zero for horizontal view.
+Do not enable the FPV lock option (bit 2), which requests body-relative pitch.
+Assign no Mount1 roll or yaw servo outputs: this option is for one pitch axis.
+Retract and neutral modes retain their existing body-relative, unstabilized
+behavior. The mount's pitch lead compensation is ignored in this geometric mode.
+
+At least about -90 degrees of travel is needed for nose-up hover. For transitions
+past vertical, additional negative travel is needed. Angle limits must describe
+your actual linkage; do not copy example limits without checking clearance.
+PWM maps linearly from PITCH_MIN to PITCH_MAX (reversed if SERVOx_REVERSED=1).
+SERVOx_TRIM is not the zero-angle calibration for this mount backend.
+
+Remove propellers for calibration and all initial checks. Use a suitable servo
+power supply and common ground. Confirm direction and limits by hand through the
+full transition before flight. Stabilization operates while disarmed, subject to
+normal output safety behavior. Do not alter motor or flight-control outputs.
+
+The controller uses the NED-down vector in aircraft coordinates to solve for
+camera elevation without Euler pitch folding at vertical. It holds the last
+command when attitude is unavailable or pitch authority is nearly zero, and
+constrains commands to calibrated mechanical limits. Unreachable elevations are
+limited to the available geometric authority, then to servo travel. A single
+axis cannot stabilize image roll or yaw. There is no servo feedback or servo lag
+compensation. The implementation requires bench and flight validation on the
+actual installation; simulation and unit tests do not establish flight safety.
+
+Development checks:
+    ./waf configure --board sitl
+    ./waf plane --targets tests/test_pitch_servo
+    build/sitl/tests/test_pitch_servo
+The four C++ tests cover continuous pitch through vertical, elevation control
+with aircraft roll, startup past vertical, and loss of pitch authority.
+Plane SITL was also checked using MAVLink and SERVO_OUTPUT_RAW: automatic startup
+at zero elevation, commanded zero/+20/-20 degrees, upper mechanical saturation,
+and neutral mode all produced PWM within 5 microseconds of the expected value.
+The SITL test used output 9, PWM 1000..2000, and angle limits -120..60 degrees;
+these are simulation settings, not recommended hardware calibration values.

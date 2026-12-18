@@ -58,6 +58,9 @@ private:
     // update body-frame angle outputs from earth-frame targets
     void update_angle_outputs(const MountAngleTarget& angle_rad);
 
+    // geometric stabilization for a single pitch axis
+    void update_pitch_only_output(const MountAngleTarget& angle_rad);
+
     ///  moves servo with the given function id to the specified angle.  all angles are in body-frame and degrees * 10
     void move_servo(uint8_t rc, int16_t angle, int16_t angle_min, int16_t angle_max);
 
@@ -70,5 +73,6 @@ private:
     SRV_Channel::Function    _pan_idx;   // SRV_Channel mount pan  function index
 
     Vector3f _angle_bf_output_rad;  // final body frame output angle in radians
+    float _pitch_only_output_rad = 0;
 };
 #endif // HAL_MOUNT_SERVO_ENABLED

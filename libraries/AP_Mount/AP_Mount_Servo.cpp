@@ -40,6 +40,9 @@ void AP_Mount_Servo::update()
 void AP_Mount_Servo::send_target_angles(const MountAngleTarget& angle_rad)
 {
     update_angle_outputs(mnt_target.angle_rad);
+    _pitch_only_output_rad = constrain_float(_angle_bf_output_rad.y,
+                                            radians(_params.pitch_angle_min),
+                                            radians(_params.pitch_angle_max));
 
     // write the results to the servos
     move_servo(_roll_idx, degrees(_angle_bf_output_rad.x)*10, _params.roll_angle_min*10, _params.roll_angle_max*10);
@@ -118,6 +121,14 @@ void AP_Mount_Servo::update_angle_outputs(const MountAngleTarget& angle_rad)
     if (!requires_stabilization) {
         //since this is a shared backend, must call this directly
         AP_Mount_Backend::adjust_mnt_target_if_RP_locked();
+        return;
+    }
+
+    if (option_set(Options::PITCH_ONLY_GEOMETRY) &&
+        SRV_Channels::function_assigned(_tilt_idx) &&
+        !SRV_Channels::function_assigned(_roll_idx) &&
+        !SRV_Channels::function_assigned(_pan_idx)) {
+        update_pitch_only_output(angle_rad);
         return;
     }
 

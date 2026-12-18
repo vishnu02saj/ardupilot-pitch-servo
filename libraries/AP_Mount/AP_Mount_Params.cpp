@@ -53,7 +53,7 @@ const AP_Param::GroupInfo AP_Mount_Params::var_info[] = {
     // @DisplayName: Mount Pitch angle minimum
     // @Description: Mount Pitch angle minimum
     // @Units: deg
-    // @Range: -90 90
+    // @Range: -180 180
     // @Increment: 1
     // @User: Standard
     AP_GROUPINFO("_PITCH_MIN", 6, AP_Mount_Params, pitch_angle_min, -90),
@@ -62,7 +62,7 @@ const AP_Param::GroupInfo AP_Mount_Params::var_info[] = {
     // @DisplayName: Mount Pitch angle maximum
     // @Description: Mount Pitch angle maximum
     // @Units: deg
-    // @Range: -90 90
+    // @Range: -180 180
     // @Increment: 1
     // @User: Standard
     AP_GROUPINFO("_PITCH_MAX", 7, AP_Mount_Params, pitch_angle_max, 20),
@@ -168,8 +168,8 @@ const AP_Param::GroupInfo AP_Mount_Params::var_info[] = {
 
     // @Param: _OPTIONS
     // @DisplayName: Mount options
-    // @Description: Mount options bitmask, note bit 2 only impacts RC targetting mode
-    // @Bitmask: 0:RC lock state from previous mode, 1:Return to neutral angles on RC failsafe, 2:Force FPV (bf) lock on roll and pitch
+    // @Description: Mount options bitmask. Bit 2 only impacts RC targetting mode. Bit 3 enables geometric elevation control for a pitch-only servo mount, including tailsitter transitions. Requires no roll or pan outputs and ignores pitch lead compensation.
+    // @Bitmask: 0:RC lock state from previous mode, 1:Return to neutral angles on RC failsafe, 2:Force FPV (bf) lock on roll and pitch, 3:Pitch-only servo geometry
     // @User: Standard
     AP_GROUPINFO("_OPTIONS", 16, AP_Mount_Params, options, 0),
 
